@@ -11,8 +11,8 @@ local Config = {
     LogoLetter = "S",
     LoadTime = 3,
     
-    -- >>> CAMBIA QUESTO URL CON UNO VALIDO! <<<
-    ScriptToLoad = "https://raw.githubusercontent.com/yourusername/yourrepo/main/script.lua",
+    -- >>> LINK CORRETTO DEL TUO SCRIPT <<<
+    ScriptToLoad = "https://raw.githubusercontent.com/Goulilvero/my-scripts/refs/heads/main/aura.lua",
     
     Messages = {
         "Connecting...",
@@ -32,7 +32,7 @@ local Config = {
     }
 }
 
--- CREAZIONE UI SEMPLIFICATA (funzionante al 100%)
+-- CREAZIONE UI
 local screenGui = Instance.new("ScreenGui")
 screenGui.Name = "SeraphisHubLoader"
 screenGui.ResetOnSpawn = false
@@ -73,10 +73,21 @@ title.TextSize = 24
 title.Font = Enum.Font.GothamBold
 title.TextXAlignment = Enum.TextXAlignment.Center
 
+-- Sottotitolo
+local subtitle = Instance.new("TextLabel", container)
+subtitle.Size = UDim2.new(1, -40, 0, 18)
+subtitle.Position = UDim2.new(0, 20, 0, 122)
+subtitle.BackgroundTransparency = 1
+subtitle.Text = Config.Subtitle
+subtitle.TextColor3 = Color3.fromRGB(150, 150, 170)
+subtitle.TextSize = 12
+subtitle.Font = Enum.Font.Gotham
+subtitle.TextXAlignment = Enum.TextXAlignment.Center
+
 -- Barra di progresso
 local progressBg = Instance.new("Frame", container)
 progressBg.Size = UDim2.new(1, -60, 0, 8)
-progressBg.Position = UDim2.new(0, 30, 0, 150)
+progressBg.Position = UDim2.new(0, 30, 0, 155)
 progressBg.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
 Instance.new("UICorner", progressBg).CornerRadius = UDim.new(1, 0)
 
@@ -88,7 +99,7 @@ Instance.new("UICorner", progressFill).CornerRadius = UDim.new(1, 0)
 -- Percentuale
 local percentText = Instance.new("TextLabel", container)
 percentText.Size = UDim2.new(1, 0, 0, 25)
-percentText.Position = UDim2.new(0, 0, 0, 170)
+percentText.Position = UDim2.new(0, 0, 0, 175)
 percentText.BackgroundTransparency = 1
 percentText.Text = "0%"
 percentText.TextColor3 = Config.Theme.Primary
@@ -98,7 +109,7 @@ percentText.Font = Enum.Font.GothamBold
 -- Status text
 local statusText = Instance.new("TextLabel", container)
 statusText.Size = UDim2.new(1, -40, 0, 20)
-statusText.Position = UDim2.new(0, 20, 0, 205)
+statusText.Position = UDim2.new(0, 20, 0, 210)
 statusText.BackgroundTransparency = 1
 statusText.Text = "Initializing..."
 statusText.TextColor3 = Color3.fromRGB(150, 150, 170)
@@ -115,12 +126,13 @@ TweenService:Create(container, TweenInfo.new(0.5, Enum.EasingStyle.Back), {
 local currentPercent = 0
 local function updateProgress(target, duration)
     local start = currentPercent
-    local increment = (target - start) / (duration * 60)
+    local steps = duration * 60
+    local increment = (target - start) / steps
     local step = 0
     local conn
-    conn = game:GetService("RunService").Heartbeat:Connect(function(delta)
+    conn = game:GetService("RunService").Heartbeat:Connect(function()
         step = step + 1
-        if step >= duration * 60 then
+        if step >= steps then
             currentPercent = target
             percentText.Text = math.floor(target) .. "%"
             progressFill.Size = UDim2.new(target / 100, 0, 1, 0)
@@ -153,13 +165,14 @@ task.spawn(function()
     updateProgress(100, 0.5)
     task.wait(0.5)
     
-    -- CARICA LO SCRIPT
+    -- CARICA LO SCRIPT DAL TUO LINK
     local success, err = pcall(function()
-        if Config.ScriptToLoad and Config.ScriptToLoad ~= "" then
-            local scriptContent = game:HttpGet(Config.ScriptToLoad)
-            loadstring(scriptContent)()
+        local scriptContent = game:HttpGet(Config.ScriptToLoad)
+        local func = loadstring(scriptContent)
+        if func then
+            func()
         else
-            error("No script URL configured!")
+            error("Failed to compile script")
         end
     end)
     
